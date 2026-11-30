@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ndh.io.vn/sitemap-index.xml
+Sitemap: https://ndh.io.vn/sitemap.xml

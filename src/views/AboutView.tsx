@@ -44,7 +44,7 @@ export const AboutView: React.FC<AboutViewProps> = () => {
         </div>
       </section>
 
-      {/* About Người Đồng Hành */}
+      {/* About Người đồng hành */}
       <section className="p-6 sm:p-8 bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] rounded-xl space-y-5">
         <div className="space-y-1.5 pb-4 border-b border-[#E2E8F0] dark:border-[#1E293B]">
           <p className="text-xs font-semibold uppercase tracking-wider text-[#4168E1] dark:text-[#5B7FF0]">

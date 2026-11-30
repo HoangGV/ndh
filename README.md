@@ -73,7 +73,7 @@ def chao_mung(ten):
 
 Danh sách công cụ được quản lí tập trung trong tệp `src/data/tools.ts`. Nếu thêm danh mục mới ở trường `category`, hãy bổ sung danh mục đó vào mảng `TOOL_CATEGORIES` ở cuối tệp.
 
-Các biểu tượng (`icon`) hỗ trợ sẵn gồm: `Gamepad2`, `Timer`, `FileText`, `PenTool`, `Calculator`, `BookOpen`.
+Các biểu tượng (`icon`) hỗ trợ sẵn gồm: `Zap`, `Calculator`, `BookOpen`, `Cpu`, `Wrench`, `QrCode`, `FileText`.
 
 ### Loại 1: Chuyển hướng sang liên kết ngoài (`external`)
 
@@ -81,14 +81,14 @@ Khi người dùng bấm vào thẻ công cụ, trình duyệt sẽ mở trực 
 
 ```typescript
 {
-  id: 'word-hunt',
-  slug: 'word-hunt',
-  name: 'Săn cụm động từ - Word Hunt',
-  description: 'Trò chơi tìm 20 cụm động từ ẩn trong dải chữ uốn lượn.',
-  icon: 'Gamepad2',
-  category: 'Tư duy và học tập',
+  id: 'mo-phong-cong-nghe',
+  slug: 'mo-phong-cong-nghe',
+  name: 'Mô phỏng Công nghệ',
+  description: 'Mô phỏng hệ thống điện dân dụng, điện quốc gia, điện tử và vẽ kĩ thuật chương trình Công nghệ phổ thông 2018.',
+  icon: 'Zap',
+  category: 'Mô phỏng',
   type: 'external',
-  url: 'https://dhhd.ndh.io.vn/word-hunt.html',
+  url: 'https://cn.ndh.io.vn/',
   order: 1,
   featured: true
 }
@@ -96,27 +96,7 @@ Khi người dùng bấm vào thẻ công cụ, trình duyệt sẽ mở trực 
 
 ### Loại 2: Công cụ nội sinh chạy trực tiếp (`internal`)
 
-Phù hợp với các tiện ích viết trực tiếp bằng React như đồng hồ Pomodoro hoặc bộ đếm từ:
+Phù hợp với các tiện ích viết trực tiếp bằng React như công cụ đếm từ và phân tích văn bản:
 
 1. Khai báo công cụ mới trong `src/data/tools.ts` với `type: 'internal'` và `url: '/tool/<slug-cong-cu>'`.
 2. Xây dựng giao diện và xử lí logic tương ứng theo `tool.slug` trong tệp `src/views/ToolDetailView.tsx`.
-
-### Loại 3: Công cụ nhúng iframe (`embed`)
-
-Cho phép hiển thị ứng dụng từ một trang web khác ngay bên trong giao diện NDH kèm nút phóng to toàn màn hình:
-
-```typescript
-{
-  id: 'desmos-graphing',
-  slug: 'desmos-graphing',
-  name: 'Máy tính khoa học và đồ thị Desmos',
-  description: 'Vẽ đồ thị hàm số 2D trực quan, giải phương trình và thực hiện các phép tính đại số.',
-  icon: 'Calculator',
-  category: 'Toán học và khoa học',
-  type: 'embed',
-  url: 'https://www.desmos.com/calculator?embed',
-  order: 5,
-  featured: false,
-  embedNotice: 'Hỗ trợ tính toán và hiển thị đồ thị tương tác thời gian thực từ nền tảng Desmos.'
-}
-```

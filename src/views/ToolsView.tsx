@@ -1,15 +1,16 @@
 import React, { useState } from 'react';
 import {
-  Timer,
   FileText,
-  PenTool,
   Calculator,
   BookOpen,
   ArrowRight,
   ExternalLink,
   Search,
   Sparkles,
-  Gamepad2,
+  Zap,
+  Cpu,
+  Wrench,
+  QrCode,
 } from 'lucide-react';
 import { Tool } from '../types';
 import { TOOLS, TOOL_CATEGORIES } from '../data/tools';
@@ -24,18 +25,20 @@ export const ToolsView: React.FC<ToolsViewProps> = ({ onNavigate }) => {
 
   const renderIcon = (iconName: string) => {
     switch (iconName) {
-      case 'Gamepad2':
-        return <Gamepad2 className="w-5 h-5" />;
-      case 'Timer':
-        return <Timer className="w-5 h-5" />;
-      case 'FileText':
-        return <FileText className="w-5 h-5" />;
-      case 'PenTool':
-        return <PenTool className="w-5 h-5" />;
+      case 'Zap':
+        return <Zap className="w-5 h-5" />;
       case 'Calculator':
         return <Calculator className="w-5 h-5" />;
       case 'BookOpen':
         return <BookOpen className="w-5 h-5" />;
+      case 'Cpu':
+        return <Cpu className="w-5 h-5" />;
+      case 'Wrench':
+        return <Wrench className="w-5 h-5" />;
+      case 'QrCode':
+        return <QrCode className="w-5 h-5" />;
+      case 'FileText':
+        return <FileText className="w-5 h-5" />;
       default:
         return <Sparkles className="w-5 h-5" />;
     }
@@ -51,13 +54,38 @@ export const ToolsView: React.FC<ToolsViewProps> = ({ onNavigate }) => {
     return matchesCategory && matchesSearch;
   });
 
-  const handleToolClick = (tool: Tool) => {
-    if (tool.type === 'external') {
-      window.open(tool.url, '_blank', 'noopener,noreferrer');
-    } else {
-      onNavigate(`/tool/${tool.slug}`);
-    }
-  };
+  const renderCardInner = (tool: Tool) => (
+    <>
+      <div className="flex items-center justify-between gap-3 mb-4">
+        <div className="w-10 h-10 rounded-lg bg-[#4168E1]/10 dark:bg-[#5B7FF0]/15 text-[#4168E1] dark:text-[#5B7FF0] flex items-center justify-center shrink-0">
+          {renderIcon(tool.icon)}
+        </div>
+        <span className="text-xs font-medium text-[#4168E1] dark:text-[#5B7FF0]">
+          {tool.category}
+        </span>
+      </div>
+
+      <h2 className="text-base sm:text-lg font-bold text-[#0F172A] dark:text-[#F8FAFC] group-hover:text-[#4168E1] dark:group-hover:text-[#5B7FF0] transition-colors leading-snug">
+        {tool.name}
+      </h2>
+
+      <p className="text-sm text-[#64748B] dark:text-[#94A3B8] mt-2 line-clamp-3 leading-relaxed">
+        {tool.description}
+      </p>
+
+      <div className="mt-auto pt-5 flex items-center justify-between text-xs font-medium text-[#64748B] dark:text-[#94A3B8] group-hover:text-[#4168E1] dark:group-hover:text-[#5B7FF0] transition-colors">
+        <span>Truy cập công cụ</span>
+        {tool.type === 'external' ? (
+          <ExternalLink className="w-4 h-4" />
+        ) : (
+          <ArrowRight className="w-4 h-4" />
+        )}
+      </div>
+    </>
+  );
+
+  const cardClassName =
+    'h-full flex flex-col bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] hover:border-[#4168E1]/60 dark:hover:border-[#5B7FF0]/60 rounded-xl p-6 transition-colors group cursor-pointer text-left';
 
   return (
     <div className="space-y-8">
@@ -74,7 +102,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({ onNavigate }) => {
 
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           {/* Category Filter */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1">
+          <div className="flex flex-wrap items-center gap-2">
             {TOOL_CATEGORIES.map((cat) => {
               const active = selectedCategory === cat;
               return (
@@ -111,39 +139,27 @@ export const ToolsView: React.FC<ToolsViewProps> = ({ onNavigate }) => {
       {/* Tools Grid */}
       {filteredTools.length > 0 ? (
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredTools.map((tool) => (
-            <article
-              key={tool.id}
-              onClick={() => handleToolClick(tool)}
-              className="h-full flex flex-col bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] hover:border-[#4168E1]/60 dark:hover:border-[#5B7FF0]/60 rounded-xl p-6 transition-colors group cursor-pointer"
-            >
-              <div className="flex items-center justify-between gap-3 mb-4">
-                <div className="w-10 h-10 rounded-lg bg-[#4168E1]/10 dark:bg-[#5B7FF0]/15 text-[#4168E1] dark:text-[#5B7FF0] flex items-center justify-center shrink-0">
-                  {renderIcon(tool.icon)}
-                </div>
-                <span className="text-xs font-medium text-[#4168E1] dark:text-[#5B7FF0]">
-                  {tool.category}
-                </span>
-              </div>
-
-              <h2 className="text-base sm:text-lg font-bold text-[#0F172A] dark:text-[#F8FAFC] group-hover:text-[#4168E1] dark:group-hover:text-[#5B7FF0] transition-colors leading-snug">
-                {tool.name}
-              </h2>
-
-              <p className="text-sm text-[#64748B] dark:text-[#94A3B8] mt-2 line-clamp-3 leading-relaxed">
-                {tool.description}
-              </p>
-
-              <div className="mt-auto pt-5 flex items-center justify-between text-xs font-medium text-[#64748B] dark:text-[#94A3B8] group-hover:text-[#4168E1] dark:group-hover:text-[#5B7FF0] transition-colors">
-                <span>Truy cập công cụ</span>
-                {tool.type === 'external' ? (
-                  <ExternalLink className="w-4 h-4" />
-                ) : (
-                  <ArrowRight className="w-4 h-4" />
-                )}
-              </div>
-            </article>
-          ))}
+          {filteredTools.map((tool) =>
+            tool.type === 'external' ? (
+              <a
+                key={tool.id}
+                href={tool.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cardClassName}
+              >
+                {renderCardInner(tool)}
+              </a>
+            ) : (
+              <article
+                key={tool.id}
+                onClick={() => onNavigate(`/tool/${tool.slug}`)}
+                className={cardClassName}
+              >
+                {renderCardInner(tool)}
+              </article>
+            )
+          )}
         </section>
       ) : (
         <section className="py-12 px-6 text-center bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] rounded-xl space-y-2">

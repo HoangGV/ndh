@@ -11,7 +11,7 @@ export interface Post {
   readingTimeMinutes: number;
 }
 
-export type ToolType = 'internal' | 'embed' | 'external';
+export type ToolType = 'internal' | 'external';
 
 export interface Tool {
   id: string;
@@ -24,8 +24,6 @@ export interface Tool {
   url: string;
   order: number;
   featured?: boolean;
-  badgeText?: string;
-  embedNotice?: string;
 }
 
 export interface TocItem {
