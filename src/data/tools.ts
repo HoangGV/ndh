@@ -80,6 +80,19 @@ export const TOOLS: Tool[] = [
     featured: true,
   },
   {
+    id: 'ndh-esp',
+    slug: 'ndh-esp',
+    name: 'NDH ESP',
+    description:
+      'Nạp firmware cho ESP32 trực tiếp qua trình duyệt trên máy tính.',
+    icon: 'Usb',
+    category: 'Tiện ích',
+    type: 'external',
+    url: 'https://esp.ndh.io.vn/',
+    order: 7,
+    featured: true,
+  },
+  {
     id: 'word-counter',
     slug: 'word-counter',
     name: 'Đếm từ và phân tích văn bản',
@@ -89,7 +102,7 @@ export const TOOLS: Tool[] = [
     category: 'Tiện ích',
     type: 'internal',
     url: '/tool/word-counter',
-    order: 7,
+    order: 8,
     featured: true,
   },
 ];

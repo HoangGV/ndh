@@ -11,6 +11,7 @@ import {
   Cpu,
   Wrench,
   QrCode,
+  Usb,
 } from 'lucide-react';
 import { Tool } from '../types';
 import { TOOLS, TOOL_CATEGORIES } from '../data/tools';
@@ -37,6 +38,8 @@ export const ToolsView: React.FC<ToolsViewProps> = ({ onNavigate }) => {
         return <Wrench className="w-5 h-5" />;
       case 'QrCode':
         return <QrCode className="w-5 h-5" />;
+      case 'Usb':
+        return <Usb className="w-5 h-5" />;
       case 'FileText':
         return <FileText className="w-5 h-5" />;
       default:

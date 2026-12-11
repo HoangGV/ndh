@@ -99,7 +99,7 @@ export default function App() {
       pageTitle = `Công cụ - ${siteName}`;
       ogTitle = `Công cụ học tập - ${siteName}`;
       description =
-        'Hệ sinh thái công cụ học tập và giảng dạy miễn phí trên Người Đồng Hành: Mô phỏng Công nghệ, Aplus NDH, FreeDocs NDH, 8051 NDH, Tools NDH, ArUco NDH và đếm từ.';
+        'Hệ sinh thái công cụ học tập và giảng dạy miễn phí trên Người Đồng Hành: Mô phỏng Công nghệ, Aplus NDH, FreeDocs NDH, 8051 NDH, Tools NDH, ArUco NDH, NDH ESP và đếm từ.';
     } else if (normalizedPath === '/tag') {
       pageTitle = `Tags - ${siteName}`;
       ogTitle = `Tags và chủ đề bài viết - ${siteName}`;

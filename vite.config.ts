@@ -233,7 +233,7 @@ function staticSeoPagesPlugin(): Plugin {
           title: `Công cụ - ${SITE_NAME}`,
           ogTitle: `Công cụ học tập - ${SITE_NAME}`,
           description:
-            'Hệ sinh thái công cụ học tập và giảng dạy miễn phí trên Người Đồng Hành: Mô phỏng Công nghệ, Aplus NDH, FreeDocs NDH, 8051 NDH, Tools NDH, ArUco NDH và đếm từ.',
+            'Hệ sinh thái công cụ học tập và giảng dạy miễn phí trên Người Đồng Hành: Mô phỏng Công nghệ, Aplus NDH, FreeDocs NDH, 8051 NDH, Tools NDH, ArUco NDH, NDH ESP và đếm từ.',
           image: DEFAULT_OG_IMAGE,
           type: 'website',
         },
