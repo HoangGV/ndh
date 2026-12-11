@@ -84,7 +84,7 @@ export const TOOLS: Tool[] = [
     slug: 'ndh-esp',
     name: 'NDH ESP',
     description:
-      'Nạp firmware cho ESP32 trực tiếp qua trình duyệt trên máy tính.',
+      'Trang web nạp firmware cho ESP32 trực tiếp qua trình duyệt trên máy tính, hỗ trợ học ESP32 miễn phí.',
     icon: 'Usb',
     category: 'Tiện ích',
     type: 'external',
