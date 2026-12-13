@@ -9,7 +9,12 @@ const rawPosts = import.meta.glob('/src/content/blog/*.md', {
   eager: true,
 }) as Record<string, { default: string } | string>;
 
-function parseFrontmatter(rawContent: string): { data: Record<string, any>; content: string } {
+type FrontmatterValue = string | number | boolean | string[];
+
+function parseFrontmatter(rawContent: string): {
+  data: Record<string, FrontmatterValue>;
+  content: string;
+} {
   const trimmed = rawContent.trim();
   if (!trimmed.startsWith('---')) {
     return { data: {}, content: trimmed };
@@ -23,7 +28,7 @@ function parseFrontmatter(rawContent: string): { data: Record<string, any>; cont
   const frontmatterString = trimmed.substring(3, endMatch).trim();
   const content = trimmed.substring(endMatch + 4).trim();
 
-  const data: Record<string, any> = {};
+  const data: Record<string, FrontmatterValue> = {};
   const lines = frontmatterString.split('\n');
   let currentKey = '';
 
@@ -36,10 +41,12 @@ function parseFrontmatter(rawContent: string): { data: Record<string, any>; cont
     // List item (e.g., "  - item" or "- item")
     if (trimmedLine.startsWith('- ') && currentKey) {
       const val = trimmedLine.substring(2).trim().replace(/^['"](.*)['"]$/, '$1');
-      if (!Array.isArray(data[currentKey])) {
-        data[currentKey] = [];
+      const existing = data[currentKey];
+      if (!Array.isArray(existing)) {
+        data[currentKey] = [val];
+      } else {
+        existing.push(val);
       }
-      data[currentKey].push(val);
       continue;
     }
 
@@ -86,7 +93,7 @@ export function loadPostsFromMarkdown(): Post[] {
     const rawContent =
       typeof moduleOrString === 'string'
         ? moduleOrString
-        : (moduleOrString as any)?.default || '';
+        : moduleOrString?.default || '';
 
     // Lấy slug từ tên file, ví dụ: /src/content/blog/my-post.md -> my-post
     const filename = path.split('/').pop() || '';
@@ -102,13 +109,13 @@ export function loadPostsFromMarkdown(): Post[] {
         : Math.max(1, Math.ceil(wordCount / 200));
 
     posts.push({
-      slug: data.slug || slug,
-      title: data.title || slug,
-      description: data.description || '',
+      slug: typeof data.slug === 'string' && data.slug ? data.slug : slug,
+      title: typeof data.title === 'string' && data.title ? data.title : slug,
+      description: typeof data.description === 'string' ? data.description : '',
       pubDate: data.pubDate ? String(data.pubDate) : new Date().toISOString().split('T')[0],
       updatedDate: data.updatedDate ? String(data.updatedDate) : undefined,
       tags: Array.isArray(data.tags) ? data.tags : [],
-      cover: data.cover || undefined,
+      cover: typeof data.cover === 'string' && data.cover ? data.cover : undefined,
       draft: Boolean(data.draft),
       content,
       readingTimeMinutes,

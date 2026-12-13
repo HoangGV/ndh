@@ -3,18 +3,48 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import { lazy, Suspense, useState, useEffect } from 'react';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
-import { SearchModal } from './components/SearchModal';
 import { HomeView } from './views/HomeView';
-import { ArticleDetailView } from './views/ArticleDetailView';
-import { ToolsView } from './views/ToolsView';
-import { ToolDetailView } from './views/ToolDetailView';
-import { AboutView } from './views/AboutView';
-import { TagsView } from './views/TagsView';
-import { NotFoundView } from './views/NotFoundView';
 import { POSTS } from './data/posts';
+import { useDocumentMeta } from './hooks/useDocumentMeta';
+
+const SearchModal = lazy(() =>
+  import('./components/SearchModal').then((m) => ({ default: m.SearchModal }))
+);
+const ArticleDetailView = lazy(() =>
+  import('./views/ArticleDetailView').then((m) => ({
+    default: m.ArticleDetailView,
+  }))
+);
+const ToolsView = lazy(() =>
+  import('./views/ToolsView').then((m) => ({ default: m.ToolsView }))
+);
+const ToolDetailView = lazy(() =>
+  import('./views/ToolDetailView').then((m) => ({ default: m.ToolDetailView }))
+);
+const AboutView = lazy(() =>
+  import('./views/AboutView').then((m) => ({ default: m.AboutView }))
+);
+const TagsView = lazy(() =>
+  import('./views/TagsView').then((m) => ({ default: m.TagsView }))
+);
+const NotFoundView = lazy(() =>
+  import('./views/NotFoundView').then((m) => ({ default: m.NotFoundView }))
+);
+
+function RouteFallback() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="py-16 text-center text-sm text-[#64748B] dark:text-[#94A3B8]"
+    >
+      Đang tải nội dung...
+    </div>
+  );
+}
 
 export default function App() {
   const [currentPath, setCurrentPath] = useState<string>(() => {
@@ -81,88 +111,13 @@ export default function App() {
     currentPath === '/' ? '/' : currentPath.replace(/\.html$/i, '').replace(/\/$/, '') || '/';
 
   // Đồng bộ thẻ tiêu đề & OpenGraph khi chuyển trang trên trình duyệt
-  useEffect(() => {
-    const siteName = 'Người Đồng Hành';
-    const siteOrigin = window.location.origin;
-    const defaultTitle = 'Người Đồng Hành - Cùng đổi mới, cùng phát triển';
-    const defaultDesc =
-      'Cùng Người Đồng Hành tìm hiểu những phương pháp, kĩ thuật dạy học hiện đại và xây dựng các công cụ học tập số';
-    const defaultImage = `${siteOrigin}/nguoi-dong-hanh-ndh.webp`;
-
-    let pageTitle = defaultTitle;
-    let ogTitle = defaultTitle;
-    let description = defaultDesc;
-    let image = defaultImage;
-    let ogType = 'website';
-
-    if (normalizedPath === '/tool') {
-      pageTitle = `Công cụ - ${siteName}`;
-      ogTitle = `Công cụ học tập - ${siteName}`;
-      description =
-        'Hệ sinh thái công cụ học tập và giảng dạy miễn phí trên Người Đồng Hành: Mô phỏng Công nghệ, Aplus NDH, FreeDocs NDH, 8051 NDH, Tools NDH, ArUco NDH, NDH ESP và đếm từ.';
-    } else if (normalizedPath === '/tag') {
-      pageTitle = `Tags - ${siteName}`;
-      ogTitle = `Tags và chủ đề bài viết - ${siteName}`;
-      description =
-        'Khám phá toàn bộ chủ đề bài viết, phương pháp dạy học hiện đại và công cụ số tại Người Đồng Hành.';
-    } else if (normalizedPath.startsWith('/tag/')) {
-      const tagName = decodeURIComponent(normalizedPath.replace('/tag/', ''));
-      pageTitle = `#${tagName} - ${siteName}`;
-      ogTitle = `Chủ đề: ${tagName} - ${siteName}`;
-      description = `Danh sách bài viết thuộc chủ đề ${tagName} trên Người Đồng Hành.`;
-    } else if (normalizedPath === '/gioi-thieu') {
-      pageTitle = `Giới thiệu - ${siteName}`;
-      ogTitle = `Giới thiệu - ${siteName}`;
-      description =
-        'Tìm hiểu về Hoàng Lam và hệ sinh thái Người Đồng Hành – không gian chia sẻ tài liệu, phương pháp dạy học và công cụ miễn phí.';
-    } else if (
-      normalizedPath !== '/' &&
-      !normalizedPath.startsWith('/tag/') &&
-      !normalizedPath.startsWith('/tool/')
-    ) {
-      const slug = normalizedPath.replace(/^\//, '');
-      const matchedPost = POSTS.find((p) => p.slug === slug);
-      if (matchedPost) {
-        pageTitle = `${matchedPost.title} | ${siteName}`;
-        ogTitle = matchedPost.title;
-        description = matchedPost.description || defaultDesc;
-        if (matchedPost.cover) {
-          image = /^https?:\/\//i.test(matchedPost.cover)
-            ? matchedPost.cover
-            : `${siteOrigin}${matchedPost.cover.startsWith('/') ? '' : '/'}${matchedPost.cover}`;
-        }
-        ogType = 'article';
-      }
-    }
-
-    document.title = pageTitle;
-
-    const setMeta = (selector: string, content: string) => {
-      const el = document.querySelector(selector);
-      if (el) el.setAttribute('content', content);
-    };
-
-    const canonicalUrl = `${siteOrigin}${normalizedPath === '/' ? '/' : normalizedPath}`;
-    setMeta('meta[name="description"]', description);
-    setMeta('meta[property="og:title"]', ogTitle);
-    setMeta('meta[property="og:description"]', description);
-    setMeta('meta[property="og:image"]', image);
-    setMeta('meta[property="og:image:secure_url"]', image);
-    setMeta('meta[property="og:url"]', canonicalUrl);
-    setMeta('meta[property="og:type"]', ogType);
-    setMeta('meta[name="twitter:title"]', ogTitle);
-    setMeta('meta[name="twitter:description"]', description);
-    setMeta('meta[name="twitter:image"]', image);
-
-    const canonicalEl = document.querySelector('link[rel="canonical"]');
-    if (canonicalEl) canonicalEl.setAttribute('href', canonicalUrl);
-  }, [normalizedPath]);
+  useDocumentMeta(normalizedPath);
 
   // ROUTER LOGIC
   const renderView = () => {
     // 1. Home / Articles
     if (normalizedPath === '/' || normalizedPath === '') {
-      return <HomeView onNavigate={navigateTo} />;
+      return <HomeView key="all" onNavigate={navigateTo} />;
     }
 
     // 2. Tag Pages
@@ -179,7 +134,7 @@ export default function App() {
 
     if (normalizedPath.startsWith('/tag/')) {
       const tagName = decodeURIComponent(normalizedPath.replace('/tag/', ''));
-      return <HomeView onNavigate={navigateTo} selectedTagFilter={tagName} />;
+      return <HomeView key={tagName} onNavigate={navigateTo} selectedTagFilter={tagName} />;
     }
 
     // 3. Tools Directory
@@ -226,17 +181,21 @@ export default function App() {
       />
 
       <main className="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 overflow-x-clip">
-        {renderView()}
+        <Suspense fallback={<RouteFallback />}>{renderView()}</Suspense>
       </main>
 
       <Footer onNavigate={navigateTo} />
 
-      {/* Instant Search Modal */}
-      <SearchModal
-        isOpen={isSearchOpen}
-        onClose={() => setIsSearchOpen(false)}
-        onNavigate={navigateTo}
-      />
+      {/* Instant Search Modal (loaded on demand when opened) */}
+      {isSearchOpen && (
+        <Suspense fallback={null}>
+          <SearchModal
+            isOpen={isSearchOpen}
+            onClose={() => setIsSearchOpen(false)}
+            onNavigate={navigateTo}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { POSTS } from '../data/posts';
 import { CoverImage } from '../components/CoverImage';
@@ -14,16 +14,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onNavigate,
   selectedTagFilter,
 }) => {
-  const [activeTag, setActiveTag] = useState<string>(selectedTagFilter || 'Tất cả');
+  const activeTag = selectedTagFilter || 'Tất cả';
   const [currentPage, setCurrentPage] = useState(1);
   const [showAllTags, setShowAllTags] = useState(false);
 
   const MAX_INITIAL_TAGS = 9; // 'Tất cả' + 8 chủ đề đầu tiên
-
-  useEffect(() => {
-    setActiveTag(selectedTagFilter || 'Tất cả');
-    setCurrentPage(1);
-  }, [selectedTagFilter]);
 
   const allTags = useMemo(() => {
     const tagCounts = new Map<string, number>();
@@ -63,7 +58,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
   );
 
   const handleTagSelect = (tag: string) => {
-    setActiveTag(tag);
     setCurrentPage(1);
     if (tag === 'Tất cả') {
       if (selectedTagFilter) {
@@ -136,7 +130,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
           aria-label="Danh sách bài viết"
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
         >
-          {paginatedPosts.map((post) => (
+          {paginatedPosts.map((post, postIndex) => (
             <article
               key={post.slug}
               onClick={() => onNavigate(`/${post.slug}`)}
@@ -148,6 +142,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 alt={post.title}
                 category={post.tags[0]}
                 hoverZoom
+                priority={postIndex < 3}
               />
 
               {/* Card Body */}

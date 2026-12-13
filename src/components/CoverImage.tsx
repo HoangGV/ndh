@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 
 interface CoverImageProps {
   src?: string;
@@ -17,13 +17,10 @@ export const CoverImage: React.FC<CoverImageProps> = ({
   priority = false,
   className = '',
 }) => {
-  const [hasError, setHasError] = useState(false);
-
-  useEffect(() => {
-    setHasError(false);
-  }, [src]);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
 
   const trimmedSrc = src?.trim();
+  const hasError = Boolean(trimmedSrc) && failedSrc === trimmedSrc;
   const showImage = Boolean(trimmedSrc) && !hasError;
 
   return (
@@ -35,9 +32,10 @@ export const CoverImage: React.FC<CoverImageProps> = ({
           src={trimmedSrc}
           alt={alt}
           loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : undefined}
           decoding="async"
           referrerPolicy="no-referrer"
-          onError={() => setHasError(true)}
+          onError={() => setFailedSrc(trimmedSrc || null)}
           className={`w-full h-full object-cover ${
             hoverZoom
               ? 'transition-transform duration-300 ease-out group-hover:scale-[1.03]'

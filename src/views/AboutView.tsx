@@ -1,8 +1,43 @@
 import React from 'react';
-import { Mail, Github, Globe, MapPin, Facebook } from 'lucide-react';
+import { Mail, Globe, MapPin } from 'lucide-react';
 
 interface AboutViewProps {
-  onNavigate: (path: string) => void;
+  onNavigate?: (path: string) => void;
+}
+
+function FacebookIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+    </svg>
+  );
+}
+
+function GitHubIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+      <path d="M9 18c-4.51 2-5-2-7-2" />
+    </svg>
+  );
 }
 
 export const AboutView: React.FC<AboutViewProps> = () => {
@@ -92,7 +127,7 @@ export const AboutView: React.FC<AboutViewProps> = () => {
             rel="noopener noreferrer"
             className="p-4 bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] hover:border-[#4168E1] dark:hover:border-[#5B7FF0] rounded-xl flex items-center gap-3 text-sm font-medium text-[#0F172A] dark:text-[#F8FAFC] hover:text-[#4168E1] dark:hover:text-[#5B7FF0] transition-colors"
           >
-            <Facebook className="w-4 h-4 shrink-0 text-[#4168E1] dark:text-[#5B7FF0]" />
+            <FacebookIcon className="w-4 h-4 shrink-0 text-[#4168E1] dark:text-[#5B7FF0]" />
             <span className="truncate">fb.com/hoanggv.vn</span>
           </a>
 
@@ -110,7 +145,7 @@ export const AboutView: React.FC<AboutViewProps> = () => {
             rel="noopener noreferrer"
             className="p-4 bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] hover:border-[#4168E1] dark:hover:border-[#5B7FF0] rounded-xl flex items-center gap-3 text-sm font-medium text-[#0F172A] dark:text-[#F8FAFC] hover:text-[#4168E1] dark:hover:text-[#5B7FF0] transition-colors"
           >
-            <Github className="w-4 h-4 shrink-0 text-[#4168E1] dark:text-[#5B7FF0]" />
+            <GitHubIcon className="w-4 h-4 shrink-0 text-[#4168E1] dark:text-[#5B7FF0]" />
             <span className="truncate">github.com/hoanggv</span>
           </a>
         </div>

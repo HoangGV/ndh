@@ -8,8 +8,8 @@ import {
   BookOpen,
   X,
 } from 'lucide-react';
-import { Marked } from 'marked';
-import katex from 'katex';
+import { Marked, type Tokens } from 'marked';
+import type katexType from 'katex';
 import { TocItem } from '../types';
 import { POSTS } from '../data/posts';
 import { CoverImage } from '../components/CoverImage';
@@ -18,6 +18,8 @@ interface ArticleDetailViewProps {
   slug: string;
   onNavigate: (path: string) => void;
 }
+
+type KatexModule = typeof katexType;
 
 function escapeHtml(str: string): string {
   return str
@@ -35,7 +37,19 @@ function slugifyHeading(text: string): string {
     .replace(/\s+/g, '-');
 }
 
-function renderMarkdownWithLatexAndCode(rawContent: string): {
+function stripCodeForMathDetection(rawContent: string): string {
+  return rawContent.replace(/(```[\s\S]*?```|`[^`\n]+`)/g, '');
+}
+
+function containsLatexMath(rawContent: string): boolean {
+  const withoutCode = stripCodeForMathDetection(rawContent);
+  return /\$\$[\s\S]+?\$\$|(?<!\\)\$([^\$\n]+?)(?<!\\)\$/.test(withoutCode);
+}
+
+function renderMarkdownWithLatexAndCode(
+  rawContent: string,
+  katexLib: KatexModule | null
+): {
   html: string;
   toc: TocItem[];
 } {
@@ -62,54 +76,58 @@ function renderMarkdownWithLatexAndCode(rawContent: string): {
     }
   });
 
-  // Step 1: Protect code blocks & inline code from LaTeX regex parsing
-  const codeBlocks: string[] = [];
-  const protectedContent = rawContent.replace(
-    /(```[\s\S]*?```|`[^`\n]+`)/g,
-    (match) => {
-      const placeholder = `%%PROTECTED_CODE_TOKEN_${codeBlocks.length}%%`;
-      codeBlocks.push(match);
-      return placeholder;
-    }
-  );
+  let markdownSource = rawContent;
 
-  // Step 2: Render block math $$ ... $$
-  let mathProcessed = protectedContent.replace(
-    /\$\$([\s\S]+?)\$\$/g,
-    (_, math) => {
-      try {
-        const rendered = katex.renderToString(math.trim(), {
-          displayMode: true,
-          throwOnError: false,
-        });
-        return `\n\n<div class="katex-block-wrapper my-6 px-4 py-4 overflow-x-auto text-center bg-[#F8FAFC] dark:bg-[#0B1120] border border-[#E2E8F0] dark:border-[#1E293B] rounded-lg select-all">${rendered}</div>\n\n`;
-      } catch {
-        return `\n\n<pre class="katex-error text-red-600 dark:text-red-400 text-xs">${escapeHtml(math)}</pre>\n\n`;
+  if (katexLib) {
+    // Step 1: Protect code blocks & inline code from LaTeX regex parsing
+    const codeBlocks: string[] = [];
+    const protectedContent = rawContent.replace(
+      /(```[\s\S]*?```|`[^`\n]+`)/g,
+      (match) => {
+        const placeholder = `%%PROTECTED_CODE_TOKEN_${codeBlocks.length}%%`;
+        codeBlocks.push(match);
+        return placeholder;
       }
-    }
-  );
+    );
 
-  // Step 3: Render inline math $ ... $ (excluding escaped \$)
-  mathProcessed = mathProcessed.replace(
-    /(?<!\\)\$([^\$\n]+?)(?<!\\)\$/g,
-    (_, math) => {
-      try {
-        const rendered = katex.renderToString(math.trim(), {
-          displayMode: false,
-          throwOnError: false,
-        });
-        return `<span class="katex-inline px-1 py-0.5 rounded bg-[#F1F5F9] dark:bg-[#1E293B] text-[#0F172A] dark:text-[#F8FAFC]">${rendered}</span>`;
-      } catch {
-        return `<code class="katex-error text-red-600 dark:text-red-400">${escapeHtml(math)}</code>`;
+    // Step 2: Render block math $$ ... $$
+    let mathProcessed = protectedContent.replace(
+      /\$\$([\s\S]+?)\$\$/g,
+      (_, math: string) => {
+        try {
+          const rendered = katexLib.renderToString(math.trim(), {
+            displayMode: true,
+            throwOnError: false,
+          });
+          return `\n\n<div class="katex-block-wrapper my-6 px-4 py-4 overflow-x-auto text-center bg-[#F8FAFC] dark:bg-[#0B1120] border border-[#E2E8F0] dark:border-[#1E293B] rounded-lg select-all">${rendered}</div>\n\n`;
+        } catch {
+          return `\n\n<pre class="katex-error text-red-600 dark:text-red-400 text-xs">${escapeHtml(math)}</pre>\n\n`;
+        }
       }
-    }
-  );
+    );
 
-  // Step 4: Restore protected code blocks
-  const restored = mathProcessed.replace(
-    /%%PROTECTED_CODE_TOKEN_(\d+)%%/g,
-    (_, idx) => codeBlocks[Number(idx)]
-  );
+    // Step 3: Render inline math $ ... $ (excluding escaped \$)
+    mathProcessed = mathProcessed.replace(
+      /(?<!\\)\$([^\$\n]+?)(?<!\\)\$/g,
+      (_, math: string) => {
+        try {
+          const rendered = katexLib.renderToString(math.trim(), {
+            displayMode: false,
+            throwOnError: false,
+          });
+          return `<span class="katex-inline px-1 py-0.5 rounded bg-[#F1F5F9] dark:bg-[#1E293B] text-[#0F172A] dark:text-[#F8FAFC]">${rendered}</span>`;
+        } catch {
+          return `<code class="katex-error text-red-600 dark:text-red-400">${escapeHtml(math)}</code>`;
+        }
+      }
+    );
+
+    // Step 4: Restore protected code blocks
+    markdownSource = mathProcessed.replace(
+      /%%PROTECTED_CODE_TOKEN_(\d+)%%/g,
+      (_, idx: string) => codeBlocks[Number(idx)]
+    );
+  }
 
   // Step 5: Configure marked v18 with clean editorial renderers
   const customMarked = new Marked({
@@ -119,11 +137,8 @@ function renderMarkdownWithLatexAndCode(rawContent: string): {
 
   customMarked.use({
     renderer: {
-      code(arg: any, langStr?: string) {
-        const text = typeof arg === 'string' ? arg : arg.text || '';
-        const lang =
-          typeof arg === 'string' ? langStr || 'text' : arg.lang || 'text';
-        const cleanLang = lang.trim().toLowerCase() || 'code';
+      code({ text, lang }: Tokens.Code) {
+        const cleanLang = (lang || 'code').trim().toLowerCase() || 'code';
         const encodedCode = encodeURIComponent(text);
 
         return `
@@ -144,19 +159,16 @@ function renderMarkdownWithLatexAndCode(rawContent: string): {
           </div>
         `;
       },
-      heading(this: any, token: any) {
-        const renderedText = token.tokens
-          ? this.parser.parseInline(token.tokens)
-          : String(token.text || '');
-        const level = token.depth || 1;
-        const plainText = String(token.text || '').replace(/<[^>]*>/g, '');
+      heading({ tokens, depth, text }: Tokens.Heading) {
+        const renderedText = tokens ? this.parser.parseInline(tokens) : text;
+        const plainText = text.replace(/<[^>]*>/g, '');
         const id = slugifyHeading(plainText);
 
-        return `<h${level} id="${id}">${renderedText}</h${level}>`;
+        return `<h${depth} id="${id}">${renderedText}</h${depth}>`;
       },
-      table(this: any, token: any) {
+      table(token: Tokens.Table) {
         let headerCells = '';
-        for (const cell of token.header || []) {
+        for (const cell of token.header) {
           const alignClass =
             cell.align === 'center'
               ? 'text-center'
@@ -168,7 +180,7 @@ function renderMarkdownWithLatexAndCode(rawContent: string): {
         }
 
         let bodyRows = '';
-        for (const row of token.rows || []) {
+        for (const row of token.rows) {
           let rowCells = '';
           for (const cell of row) {
             const alignClass =
@@ -199,7 +211,9 @@ function renderMarkdownWithLatexAndCode(rawContent: string): {
     },
   });
 
-  const parsedHtml = customMarked.parse(restored, { async: false }) as string;
+  const parsedHtml = customMarked.parse(markdownSource, {
+    async: false,
+  }) as string;
   return { html: parsedHtml, toc: headings };
 }
 
@@ -210,6 +224,7 @@ export const ArticleDetailView: React.FC<ArticleDetailViewProps> = ({
   const [copiedShare, setCopiedShare] = useState(false);
   const [showFloatingToc, setShowFloatingToc] = useState(false);
   const [hasScrolled, setHasScrolled] = useState(false);
+  const [katexLib, setKatexLib] = useState<KatexModule | null>(null);
   const contentRef = useRef<HTMLDivElement>(null);
 
   const postIndex = POSTS.findIndex((p) => p.slug === slug);
@@ -218,10 +233,34 @@ export const ArticleDetailView: React.FC<ArticleDetailViewProps> = ({
   const prevPost = postIndex > 0 ? POSTS[postIndex - 1] : null;
   const nextPost = postIndex < POSTS.length - 1 ? POSTS[postIndex + 1] : null;
 
+  const needsMath = useMemo(
+    () => (post ? containsLatexMath(post.content) : false),
+    [post]
+  );
+
+  // Dynamically load KaTeX JS + matched CSS only when the article actually contains math formulas
+  useEffect(() => {
+    if (!needsMath || katexLib) return;
+    let cancelled = false;
+    Promise.all([import('katex'), import('katex/dist/katex.min.css')]).then(
+      ([mod]) => {
+        if (!cancelled) {
+          setKatexLib(mod.default);
+        }
+      }
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [needsMath, katexLib]);
+
   const { toc, html: htmlContent } = useMemo(() => {
     if (!post) return { toc: [] as TocItem[], html: '' };
-    return renderMarkdownWithLatexAndCode(post.content);
-  }, [post]);
+    return renderMarkdownWithLatexAndCode(
+      post.content,
+      needsMath ? katexLib : null
+    );
+  }, [post, needsMath, katexLib]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });

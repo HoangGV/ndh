@@ -38,14 +38,16 @@ function detectImageMimeType(imageUrl: string): string | null {
   return null;
 }
 
-function parseMarkdownFrontmatter(rawContent: string): Record<string, any> {
+type FrontmatterValue = string | number | boolean | string[];
+
+function parseMarkdownFrontmatter(rawContent: string): Record<string, FrontmatterValue> {
   const trimmed = rawContent.trim();
   if (!trimmed.startsWith('---')) return {};
   const endMatch = trimmed.indexOf('\n---', 3);
   if (endMatch === -1) return {};
 
   const frontmatterString = trimmed.substring(3, endMatch).trim();
-  const data: Record<string, any> = {};
+  const data: Record<string, FrontmatterValue> = {};
   const lines = frontmatterString.split('\n');
   let currentKey = '';
 
@@ -55,8 +57,12 @@ function parseMarkdownFrontmatter(rawContent: string): Record<string, any> {
 
     if (trimmedLine.startsWith('- ') && currentKey) {
       const val = trimmedLine.substring(2).trim().replace(/^['"](.*)['"]$/, '$1');
-      if (!Array.isArray(data[currentKey])) data[currentKey] = [];
-      data[currentKey].push(val);
+      const existing = data[currentKey];
+      if (!Array.isArray(existing)) {
+        data[currentKey] = [val];
+      } else {
+        existing.push(val);
+      }
       continue;
     }
 
@@ -211,7 +217,7 @@ ${jsonLdString}
     </script>`;
 
   return baseHtml.replace(
-    /<title>[\s\S]*?<\/script>(?=\s*<!-- KaTeX CSS)/,
+    /<title>[\s\S]*?<\/script>(?=\s*<!-- Theme initialization script)/,
     seoHeadBlock
   );
 }
@@ -221,7 +227,7 @@ function staticSeoPagesPlugin(): Plugin {
     name: 'ndh-static-seo-pages',
     apply: 'build',
     closeBundle() {
-      const distDir = path.resolve(__dirname, 'dist');
+      const distDir = path.resolve(import.meta.dirname, 'dist');
       const indexHtmlPath = path.join(distDir, 'index.html');
       if (!fs.existsSync(indexHtmlPath)) return;
 
@@ -259,7 +265,7 @@ function staticSeoPagesPlugin(): Plugin {
         },
       ];
 
-      const blogDir = path.resolve(__dirname, 'src/content/blog');
+      const blogDir = path.resolve(import.meta.dirname, 'src/content/blog');
       if (fs.existsSync(blogDir)) {
         const files = fs.readdirSync(blogDir).filter((f) => f.endsWith('.md'));
         for (const file of files) {
@@ -279,7 +285,7 @@ function staticSeoPagesPlugin(): Plugin {
             title: `${postTitle} | ${SITE_NAME}`,
             ogTitle: postTitle,
             description: postDesc,
-            image: resolveAbsoluteUrl(data.cover),
+            image: resolveAbsoluteUrl(typeof data.cover === 'string' ? data.cover : undefined),
             type: 'article',
             pubDate: data.pubDate ? String(data.pubDate) : undefined,
             updatedDate: data.updatedDate ? String(data.updatedDate) : undefined,
@@ -301,7 +307,7 @@ export default defineConfig(() => {
     plugins: [react(), tailwindcss(), staticSeoPagesPlugin()],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(import.meta.dirname, '.'),
       },
     },
     server: {
