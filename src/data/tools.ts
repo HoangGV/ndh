@@ -97,7 +97,7 @@ export const TOOLS: Tool[] = [
     slug: 'word-counter',
     name: 'Đếm từ và phân tích văn bản',
     description:
-      'Công cụ đếm số từ, ký tự, câu, đoạn văn, tính thời gian đọc ước tính và chuyển đổi chữ hoa/thường tức thì ngay trên trình duyệt.',
+      'Công cụ đếm số từ, ký tự, câu, đoạn văn, tính thời gian đọc ước tính, chuyển đổi chữ hoa/thường và xóa kí tự ẩn tức thì ngay trên trình duyệt.',
     icon: 'FileText',
     category: 'Tiện ích',
     type: 'internal',
