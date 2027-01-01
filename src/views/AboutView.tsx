@@ -59,7 +59,7 @@ export const AboutView: React.FC<AboutViewProps> = () => {
               Tác giả
             </p>
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
-              Hoàng Lam
+              Nguyễn Đức Hoàng
             </h1>
             <p className="text-base font-medium text-[#64748B] dark:text-[#94A3B8]">
               Sư phạm Công nghệ
